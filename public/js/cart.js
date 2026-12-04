@@ -3,7 +3,7 @@ let cartItems = [];
 let wishlistItems = [];
 
 // Initialize Local Storage Cart
-function initCart() {
+async function initCart() {
   const localCart = localStorage.getItem('boostbev_cart');
   if (localCart) {
     try {
@@ -23,7 +23,7 @@ function initCart() {
   const user = window.getCurrentUser();
   if (user) {
     if (user.wishlist) wishlistItems = user.wishlist;
-    syncCartWithServer('load');
+    await syncCartWithServer('load');
   }
   
   updateCartUI();

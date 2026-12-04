@@ -18,6 +18,6 @@ const connectDB = async () => {
   }
 };
 
-const getMongoStatus = () => isMongoConnected;
+const getMongoStatus = () => isMongoConnected && mongoose.connection.readyState === 1;
 
 module.exports = { connectDB, getMongoStatus };

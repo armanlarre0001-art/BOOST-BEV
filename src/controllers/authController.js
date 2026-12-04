@@ -1,5 +1,17 @@
 const jwt = require('jsonwebtoken');
 const dbHelper = require('../config/dbHelper');
+const { getMongoStatus } = require('../config/db');
+
+const requirePersistentAuthStorage = (res) => {
+  if (process.env.VERCEL && !getMongoStatus()) {
+    res.status(503).json({
+      success: false,
+      message: 'Database not connected on Vercel. Please set a valid MONGODB_URI in Vercel Environment Variables.'
+    });
+    return false;
+  }
+  return true;
+};
 
 // Helper to generate JWT token
 const generateToken = (id) => {
@@ -12,6 +24,7 @@ const generateToken = (id) => {
 // @route   POST /api/auth/register
 // @access  Public
 const register = async (req, res) => {
+  if (!requirePersistentAuthStorage(res)) return;
   const { name, email, password } = req.body;
   const normalizedEmail = email ? email.trim().toLowerCase() : '';
   const trimmedName = name ? name.trim() : '';
@@ -66,6 +79,7 @@ const register = async (req, res) => {
 // @route   POST /api/auth/login
 // @access  Public
 const login = async (req, res) => {
+  if (!requirePersistentAuthStorage(res)) return;
   const { email, password } = req.body;
   const normalizedEmail = email ? email.trim().toLowerCase() : '';
 
@@ -157,6 +171,7 @@ const toggleWishlist = async (req, res) => {
 // @route   POST /api/auth/forgot-password
 // @access  Public
 const forgotPassword = async (req, res) => {
+  if (!requirePersistentAuthStorage(res)) return;
   const normalizedEmail = req.body.email ? req.body.email.trim().toLowerCase() : '';
 
   try {
@@ -189,6 +204,7 @@ const forgotPassword = async (req, res) => {
 // @route   POST /api/auth/reset-password
 // @access  Public
 const resetPassword = async (req, res) => {
+  if (!requirePersistentAuthStorage(res)) return;
   const { password } = req.body;
   const normalizedEmail = req.body.email ? req.body.email.trim().toLowerCase() : '';
 

@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', async () => {
   // Check auth session
-  let user = window.getCurrentUser();
+  let user = await window.checkAuthSession();
   if (!user) {
     window.showToast('Please login to proceed to checkout', 'info');
     setTimeout(() => {
@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Load cart state
-  window.initCart();
+  await window.initCart();
   const items = window.cartItems();
   
   if (items.length === 0) {

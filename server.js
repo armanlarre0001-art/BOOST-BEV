@@ -33,9 +33,14 @@ let dbInitializationPromise = null;
 const ensureDbConnected = async (req, res, next) => {
   if (!dbInitialized) {
     if (!dbInitializationPromise) {
-      dbInitializationPromise = initializeDatabase().then(() => {
-        dbInitialized = true;
-      });
+      dbInitializationPromise = initializeDatabase()
+        .then(() => {
+          dbInitialized = true;
+        })
+        .catch((err) => {
+          dbInitializationPromise = null;
+          throw err;
+        });
     }
     await dbInitializationPromise;
   }
