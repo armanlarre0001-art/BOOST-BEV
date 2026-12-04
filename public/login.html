@@ -29,7 +29,7 @@
           <label class="form-label" for="login-email">Email Address</label>
           <div class="form-input-container">
             <i class="fas fa-envelope"></i>
-            <input class="form-input" type="email" id="login-email" placeholder="name@domain.com" required>
+            <input class="form-input" type="email" id="login-email" autocomplete="email" placeholder="name@domain.com" required>
           </div>
         </div>
 
@@ -37,7 +37,10 @@
           <label class="form-label" for="login-password">Password</label>
           <div class="form-input-container">
             <i class="fas fa-lock"></i>
-            <input class="form-input" type="password" id="login-password" placeholder="••••••••" required>
+            <input class="form-input form-input-password" type="password" id="login-password" autocomplete="current-password" placeholder="••••••••" required>
+            <button type="button" class="toggle-password-btn" data-target="login-password" aria-label="Show password">
+              <i class="fas fa-eye"></i>
+            </button>
           </div>
         </div>
 
@@ -72,7 +75,7 @@
           <label class="form-label" for="register-name">Full Name</label>
           <div class="form-input-container">
             <i class="fas fa-user"></i>
-            <input class="form-input" type="text" id="register-name" placeholder="John Doe" required>
+            <input class="form-input" type="text" id="register-name" autocomplete="name" placeholder="John Doe" required>
           </div>
         </div>
 
@@ -80,7 +83,7 @@
           <label class="form-label" for="register-email">Email Address</label>
           <div class="form-input-container">
             <i class="fas fa-envelope"></i>
-            <input class="form-input" type="email" id="register-email" placeholder="name@domain.com" required>
+            <input class="form-input" type="email" id="register-email" autocomplete="email" placeholder="name@domain.com" required>
           </div>
         </div>
 
@@ -88,7 +91,10 @@
           <label class="form-label" for="register-password">Password</label>
           <div class="form-input-container">
             <i class="fas fa-lock"></i>
-            <input class="form-input" type="password" id="register-password" placeholder="Min. 6 characters" required>
+            <input class="form-input form-input-password" type="password" id="register-password" autocomplete="new-password" placeholder="Min. 6 characters" required>
+            <button type="button" class="toggle-password-btn" data-target="register-password" aria-label="Show password">
+              <i class="fas fa-eye"></i>
+            </button>
           </div>
         </div>
 
@@ -96,7 +102,10 @@
           <label class="form-label" for="register-confirm">Confirm Password</label>
           <div class="form-input-container">
             <i class="fas fa-lock"></i>
-            <input class="form-input" type="password" id="register-confirm" placeholder="••••••••" required>
+            <input class="form-input form-input-password" type="password" id="register-confirm" autocomplete="new-password" placeholder="••••••••" required>
+            <button type="button" class="toggle-password-btn" data-target="register-confirm" aria-label="Show password">
+              <i class="fas fa-eye"></i>
+            </button>
           </div>
         </div>
 

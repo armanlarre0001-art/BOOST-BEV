@@ -12,10 +12,34 @@ document.addEventListener('DOMContentLoaded', async () => {
   
   // Search input events
   const searchInput = document.getElementById('catalog-search');
+  const searchSubmitBtn = document.getElementById('search-submit-btn');
+
+  const triggerSearchAndScroll = () => {
+    fetchCatalogProducts();
+    const shopCatalog = document.getElementById('shop-catalog');
+    if (shopCatalog) {
+      shopCatalog.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   if (searchInput) {
     searchInput.addEventListener('input', debounce(() => {
       fetchCatalogProducts();
     }, 400));
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        triggerSearchAndScroll();
+      }
+    });
+  }
+
+  if (searchSubmitBtn) {
+    searchSubmitBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      triggerSearchAndScroll();
+    });
   }
 
   // Checkbox Tag filters
@@ -111,19 +135,28 @@ async function syncUserNavbarState() {
 
   if (user) {
     // Member logged in
-    profileBtn.style.borderColor = 'var(--color-secondary)';
-    profileBtn.style.color = 'var(--color-secondary)';
-    
+    const firstName = (user.name || 'Member').trim().split(/\s+/)[0];
+    if (profileBtn) {
+      profileBtn.classList.add('profile-logged-in');
+      profileBtn.innerHTML = `<i class="fas fa-user-circle"></i><span class="profile-btn-name"></span>`;
+      const nameSpan = profileBtn.querySelector('.profile-btn-name');
+      if (nameSpan) nameSpan.textContent = firstName;
+    }
+
     dropdown.innerHTML = `
-      <p>Hello, <span class="menu-name">${user.name}</span></p>
+      <p>Hello, <span class="menu-name"></span></p>
       ${user.role === 'admin' ? '<button class="login-link-btn" onclick="window.location.href=\'/admin.html\'" style="margin-bottom: 8px;"><i class="fas fa-cog"></i> Admin Dashboard</button>' : ''}
       <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
     `;
+    const menuName = dropdown.querySelector('.menu-name');
+    if (menuName) menuName.textContent = user.name;
   } else {
     // Guest Session
-    profileBtn.style.borderColor = 'transparent';
-    profileBtn.style.color = 'var(--text-primary)';
-    
+    if (profileBtn) {
+      profileBtn.classList.remove('profile-logged-in');
+      profileBtn.innerHTML = `<i class="fas fa-user-circle"></i>`;
+    }
+
     dropdown.innerHTML = `
       <p style="color: var(--text-muted);">Access your account</p>
       <button class="login-link-btn" onclick="window.location.href=\'/login.html\'"><i class="fas fa-sign-in-alt"></i> Login / Sign Up</button>

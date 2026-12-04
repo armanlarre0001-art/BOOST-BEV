@@ -13,34 +13,34 @@ const generateToken = (id) => {
 // @access  Public
 const register = async (req, res) => {
   const { name, email, password } = req.body;
+  const normalizedEmail = email ? email.trim().toLowerCase() : '';
+  const trimmedName = name ? name.trim() : '';
 
   try {
-    if (!name || !email || !password) {
+    if (!trimmedName || !normalizedEmail || !password) {
       return res.status(400).json({ success: false, message: 'Please provide name, email, and password' });
     }
 
+    if (password.length < 6) {
+      return res.status(400).json({ success: false, message: 'Password must be at least 6 characters long' });
+    }
+
     // Check if user exists
-    const userExists = await dbHelper.users.findByEmail(email);
+    const userExists = await dbHelper.users.findByEmail(normalizedEmail);
     if (userExists) {
       return res.status(400).json({ success: false, message: 'User already exists with this email' });
     }
 
-    // Make the first user an admin for easy testing of admin panel
-    const usersList = await dbHelper.users.findByEmail('test@admin.com'); // dummy lookup
-    const allUsers = await dbHelper.users.findByEmail('admin_check_trigger'); // trigger custom check
-    const currentUsers = await dbHelper.users.findById('some_id'); // standard dummy
-    
-    // We can count list elements. Let's do a simple role determination:
-    // If the name or email contains 'admin', or if they register with email 'admin@boostbev.com', they are admin.
+    // If the name or email contains 'admin', assign admin role for testing
     let role = 'customer';
-    if (email.toLowerCase().includes('admin') || name.toLowerCase().includes('admin')) {
+    if (normalizedEmail.includes('admin') || trimmedName.toLowerCase().includes('admin')) {
       role = 'admin';
     }
 
     // Create user
     const user = await dbHelper.users.create({
-      name,
-      email,
+      name: trimmedName,
+      email: normalizedEmail,
       password,
       role
     });
@@ -67,14 +67,15 @@ const register = async (req, res) => {
 // @access  Public
 const login = async (req, res) => {
   const { email, password } = req.body;
+  const normalizedEmail = email ? email.trim().toLowerCase() : '';
 
   try {
-    if (!email || !password) {
+    if (!normalizedEmail || !password) {
       return res.status(400).json({ success: false, message: 'Please provide email and password' });
     }
 
     // Find user (include password for checking)
-    const user = await dbHelper.users.findByEmail(email, true);
+    const user = await dbHelper.users.findByEmail(normalizedEmail, true);
     if (!user) {
       return res.status(401).json({ success: false, message: 'Invalid credentials' });
     }
@@ -156,10 +157,10 @@ const toggleWishlist = async (req, res) => {
 // @route   POST /api/auth/forgot-password
 // @access  Public
 const forgotPassword = async (req, res) => {
-  const { email } = req.body;
+  const normalizedEmail = req.body.email ? req.body.email.trim().toLowerCase() : '';
 
   try {
-    const user = await dbHelper.users.findByEmail(email);
+    const user = await dbHelper.users.findByEmail(normalizedEmail);
     if (!user) {
       return res.status(404).json({ success: false, message: 'No account with that email exists' });
     }
@@ -168,7 +169,7 @@ const forgotPassword = async (req, res) => {
     const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
     
     console.log(`\n================ MOCK EMAIL SENT ================`);
-    console.log(`To: ${email}`);
+    console.log(`To: ${normalizedEmail}`);
     console.log(`Subject: BoostBev Password Reset Code`);
     console.log(`Your verification code is: ${resetCode}`);
     console.log(`=================================================\n`);
@@ -188,11 +189,12 @@ const forgotPassword = async (req, res) => {
 // @route   POST /api/auth/reset-password
 // @access  Public
 const resetPassword = async (req, res) => {
-  const { email, password } = req.body;
+  const { password } = req.body;
+  const normalizedEmail = req.body.email ? req.body.email.trim().toLowerCase() : '';
 
   try {
     // In real app, check token. For mockup sandbox, we reset password directly
-    const user = await dbHelper.users.findByEmail(email);
+    const user = await dbHelper.users.findByEmail(normalizedEmail);
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
@@ -204,13 +206,13 @@ const resetPassword = async (req, res) => {
       const db = require('../config/db');
       if (db.getMongoStatus()) {
         const User = require('../models/User');
-        const userDoc = await User.findOne({ email });
+        const userDoc = await User.findById(user._id);
         userDoc.password = password;
         await userDoc.save();
       } else {
         const { dbFallback } = require('../config/dbFallback');
         const list = await dbFallback.users.find();
-        const idx = list.findIndex(u => u.email === email);
+        const idx = list.findIndex(u => (u.email || '').toLowerCase() === normalizedEmail);
         if (idx !== -1) {
           const bcrypt = require('bcryptjs');
           const salt = await bcrypt.genSalt(10);

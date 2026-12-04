@@ -64,12 +64,22 @@ async function apiCall(endpoint, options = {}) {
 
   try {
     const response = await fetch(url, fetchOptions);
-    const data = await response.json();
-    
-    if (!response.ok) {
-      throw new Error(data.message || 'API request failed');
+    const rawText = await response.text();
+    let data = {};
+    if (rawText) {
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        data = { message: rawText };
+      }
     }
-    
+
+    if (!response.ok) {
+      const err = new Error(data.message || `API request failed (${response.status})`);
+      err.status = response.status;
+      throw err;
+    }
+
     return data;
   } catch (error) {
     console.error(`[API ERROR] ${endpoint}:`, error.message);
@@ -80,25 +90,39 @@ async function apiCall(endpoint, options = {}) {
 // Check logged in user profile
 async function checkAuthSession() {
   const token = localStorage.getItem('boostbev_token');
-  if (!token) return null;
-  
+  if (!token) {
+    localStorage.removeItem('boostbev_user');
+    return null;
+  }
+
   try {
     const data = await apiCall('/auth/me');
-    if (data.success) {
+    if (data.success && data.user) {
       localStorage.setItem('boostbev_user', JSON.stringify(data.user));
       return data.user;
     }
   } catch (error) {
-    localStorage.removeItem('boostbev_token');
-    localStorage.removeItem('boostbev_user');
+    if (error.status === 401 || error.status === 403 || error.status === 404) {
+      localStorage.removeItem('boostbev_token');
+      localStorage.removeItem('boostbev_user');
+      return null;
+    }
+    return getCurrentUser();
   }
   return null;
 }
 
 // Return current active user profile
 function getCurrentUser() {
+  const token = localStorage.getItem('boostbev_token');
   const user = localStorage.getItem('boostbev_user');
-  return user ? JSON.parse(user) : null;
+  if (!token || !user) return null;
+  try {
+    return JSON.parse(user);
+  } catch {
+    localStorage.removeItem('boostbev_user');
+    return null;
+  }
 }
 
 // Exports to window global scope

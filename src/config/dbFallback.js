@@ -51,7 +51,11 @@ const dbFallback = {
       const list = await readCollection('users');
       return list.find(u => {
         for (let key in query) {
-          if (u[key] !== query[key]) return false;
+          if (key === 'email') {
+            if ((u.email || '').toLowerCase() !== String(query.email || '').toLowerCase()) return false;
+          } else if (u[key] !== query[key]) {
+            return false;
+          }
         }
         return true;
       });

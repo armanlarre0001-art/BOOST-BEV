@@ -10,13 +10,16 @@ const bcrypt = require('bcryptjs');
 const dbHelper = {
   users: {
     findByEmail: async (email, includePassword = false) => {
+      const normalized = email ? email.trim().toLowerCase() : '';
+      const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       if (getMongoStatus()) {
+        const query = { email: new RegExp(`^${escapeRegex(normalized)}$`, 'i') };
         if (includePassword) {
-          return await User.findOne({ email }).select('+password');
+          return await User.findOne(query).select('+password');
         }
-        return await User.findOne({ email });
+        return await User.findOne(query);
       } else {
-        const user = await dbFallback.users.findOne({ email });
+        const user = await dbFallback.users.findOne({ email: normalized });
         return user; // in JSON database, password is included directly
       }
     },

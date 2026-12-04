@@ -6,7 +6,12 @@ let wishlistItems = [];
 function initCart() {
   const localCart = localStorage.getItem('boostbev_cart');
   if (localCart) {
-    cartItems = JSON.parse(localCart);
+    try {
+      const parsed = JSON.parse(localCart);
+      cartItems = Array.isArray(parsed) ? parsed.filter(item => item && item.product) : [];
+    } catch {
+      cartItems = [];
+    }
   }
   
   const localWish = localStorage.getItem('boostbev_wishlist');
@@ -166,12 +171,14 @@ async function syncCartWithServer(action = 'save') {
     } else {
       // Load from server database
       const data = await window.apiCall('/cart');
-      if (data.success && data.cart && data.cart.items) {
-        // Map products format
-        cartItems = data.cart.items.map(item => ({
-          product: item.product,
-          quantity: item.quantity
-        }));
+      if (data.success && data.cart && Array.isArray(data.cart.items)) {
+        // Map products format and drop orphaned/null products
+        cartItems = data.cart.items
+          .filter(item => item && item.product && typeof item.product === 'object')
+          .map(item => ({
+            product: item.product,
+            quantity: item.quantity
+          }));
         localStorage.setItem('boostbev_cart', JSON.stringify(cartItems));
         updateCartUI();
       }
