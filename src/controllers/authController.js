@@ -1,12 +1,15 @@
 const jwt = require('jsonwebtoken');
 const dbHelper = require('../config/dbHelper');
-const { getMongoStatus } = require('../config/db');
+const { getMongoStatus, getMongoError } = require('../config/db');
 
 const requirePersistentAuthStorage = (res) => {
   if (process.env.VERCEL && !getMongoStatus()) {
+    const reason = getMongoError();
     res.status(503).json({
       success: false,
-      message: 'Database not connected on Vercel. Please set a valid MONGODB_URI in Vercel Environment Variables.'
+      message: reason
+        ? `Database not connected on Vercel (${reason}). Check MONGODB_URI and Network Access (0.0.0.0/0).`
+        : 'Database not connected on Vercel. Please set a valid MONGODB_URI in Vercel Environment Variables.'
     });
     return false;
   }
